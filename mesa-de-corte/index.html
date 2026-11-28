@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Mesa de corte · meses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c1916; --muted:#6f685f; --line:#e3ddd3; --line-2:#efeae2;
+  --paper:#f3f0ea; --sheet:#fffcf8; --head:#ebe4d8; --sum:#f7f1e6;
+  --cut:#8c2f2f; --cut-bg:#f8e8e6;
+  --trim:#7a4e10; --trim-bg:#f8efd8;
+  --review:#1d4e89; --review-bg:#e7eef6;
+  --keep:#24503a; --keep-bg:#e7f0ea;
+  --stop:#6f685f; --stop-bg:#eeeae4;
+  --paid:#3d4a63; --paid-bg:#e8eaf1;
+  --name:232px; --total:112px; --pct:72px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--ink);background:var(--paper);font:13px/1.4 "IBM Plex Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 18px 10px}
+.brand{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:2px 0 0;font-size:22px;font-weight:600;letter-spacing:-.03em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:12px}
+.switches{display:flex;gap:8px;align-items:center}
+.langs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--sheet)}
+.langs button{border:0;background:transparent;padding:6px 12px;cursor:pointer;font-weight:600;font-size:12px}
+.langs button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 18px 10px}
+.kpi{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.kpi span{display:block;color:var(--muted);font-size:11px;letter-spacing:.04em;text-transform:uppercase}
+.kpi b{display:block;margin-top:2px;font-family:"IBM Plex Mono",ui-monospace,monospace;font-weight:500;font-size:18px;letter-spacing:-.03em}
+.kpi.cut{border-color:#e2c8c4;background:#fff8f6}
+.kpi.cut b{color:var(--cut)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 18px 10px}
+.bar input,.bar select{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);padding:0 10px}
+.bar input{min-width:200px}
+.check{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);cursor:pointer}
+.hint{color:var(--muted);font-size:12px;margin-left:auto}
+.sheet{flex:1;overflow:auto;margin:0 18px 14px;border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line-2);border-right:1px solid #f3efe8;white-space:nowrap;background:var(--sheet);vertical-align:middle;overflow:hidden;text-overflow:ellipsis}
+thead th{position:sticky;top:0;z-index:3;height:32px;background:var(--head);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:#4d473f;text-align:right;cursor:pointer;overflow:visible}
+.resize{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:6;touch-action:none}
+.resize:hover::after,body.resizing .resize::after{content:"";position:absolute;top:0;bottom:0;right:3px;width:2px;background:var(--ink)}
+body.resizing,body.resizing *{cursor:col-resize !important;user-select:none}
+thead th.win{box-shadow:inset 0 -2px 0 var(--ink)}
+thead tr.sum th{top:32px;height:30px;background:var(--sum);color:var(--ink);font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:12px;letter-spacing:0;text-transform:none;font-weight:500;cursor:default}
+th.left,td.left{text-align:left}
+.name{min-width:var(--name);max-width:var(--name)}
+.total{min-width:var(--total);max-width:var(--total)}
+.pct{min-width:var(--pct);max-width:var(--pct)}
+.pin{position:sticky;z-index:2;background:var(--sheet)}
+thead .pin{z-index:5;background:var(--head)}
+thead tr.sum .pin{background:var(--sum)}
+.pin-end{box-shadow:8px 0 10px -10px rgba(28,25,22,.45)}
+#head th{cursor:grab}
+#head th.drop::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--ink);z-index:7}
+#head th.drop-after::after{content:"";position:absolute;right:0;top:0;bottom:0;width:2px;background:var(--ink);z-index:7}
+body.reordering,body.reordering *{cursor:grabbing !important;user-select:none}
+td.sparkcell{padding:4px 6px;text-align:center}
+thead th.sparkh{text-align:center}
+.spark{display:block;width:100%;height:22px}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums;text-align:right}
+.nm{display:block;font-weight:600;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis}
+.mini{display:block;margin-top:1px;color:var(--muted);font-weight:400;font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.note{max-width:none;overflow:hidden;text-overflow:ellipsis;color:#3f3a34}
+.pill{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.01em}
+.pill.cut{color:var(--cut);background:var(--cut-bg)}
+.pill.trim{color:var(--trim);background:var(--trim-bg)}
+.pill.review{color:var(--review);background:var(--review-bg)}
+.pill.keep{color:var(--keep);background:var(--keep-bg)}
+.pill.stop{color:var(--stop);background:var(--stop-bg)}
+.pill.paid{color:var(--paid);background:var(--paid-bg)}
+tr.cut td.name{box-shadow:inset 3px 0 0 var(--cut)}
+tr.trim td.name{box-shadow:inset 3px 0 0 var(--trim)}
+tr.review td.name{box-shadow:inset 3px 0 0 var(--review)}
+tr.keep td.name{box-shadow:inset 3px 0 0 var(--keep)}
+tr.stop td.name{box-shadow:inset 3px 0 0 var(--stop)}
+tr.paid td.name{box-shadow:inset 3px 0 0 var(--paid)}
+tr.stop td{color:#6d675f}
+tbody tr:hover td{background:#faf6f0}
+.neg{color:var(--cut)}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.foot{padding:0 18px 12px;color:var(--muted);font-size:11px}
+@media (max-width:800px){
+  .kpis{grid-template-columns:1fr 1fr}
+  .hint{margin-left:0}
+  body{overflow:auto}
+  .sheet{min-height:70vh}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="brand">AleyEmma</div>
+    <h1 data-t="title">Mesa de corte</h1>
+    <p class="sub" data-t="sub">Cada despesa, mês a mês. Setembro de 2025 a outubro de 2026.</p>
+  </div>
+  <div class="switches">
+    <div class="langs moedas" role="group" aria-label="Moeda">
+      <button type="button" data-moeda="brl" aria-pressed="true">R$</button>
+      <button type="button" data-moeda="usd" aria-pressed="false">US$</button>
+    </div>
+    <div class="langs idiomas" role="group" aria-label="Idioma">
+      <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </div>
+</header>
+<section class="kpis" id="kpis"></section>
+<div class="bar">
+  <input id="q" type="search" data-t-ph="search" placeholder="Buscar despesa">
+  <select id="cat"></select>
+  <select id="sug"></select>
+  <select id="who"></select>
+  <label class="check"><input id="nomedia" type="checkbox"> <span data-t="nomedia">Esconder mídia</span></label>
+  <span class="hint" id="hint"></span>
+</div>
+<div class="sheet">
+  <table>
+    <colgroup id="cols"></colgroup>
+    <thead>
+      <tr id="head"></tr>
+      <tr class="sum" id="sum"></tr>
+    </thead>
+    <tbody id="body"></tbody>
+  </table>
+</div>
+<p class="foot" id="foot"></p>
+<script>
+const DATA = {"months":["2025-09","2025-10","2025-11","2025-12","2026-01","2026-02","2026-03","2026-04","2026-05","2026-06","2026-07","2026-08","2026-09","2026-10"],"grand":1299702.88,"grandUsd":247334.43,"lines":441,"dropped":9,"rows":[{"id":"claude","name":"Claude","cat":"ferramenta","sug":"keep","who":"ambos","n":24,"total":18141.62,"totalUsd":3478.17,"m":[609.74,847.0,1167.13,1165.59,1102.43,2241.27,1129.58,1090.21,3251.64,1125.61,1106.92,1104.25,1091.32,1108.93],"u":[111.27,153.44,201.93,213.87,205.05,422.32,209.96,214.19,660.92,217.74,214.72,216.91,214.59,221.26],"util":{"pt":"IA de texto","es":"IA de texto"},"note":{"pt":"Produção. Fica. Há histórico também no cartão da FGGV.","es":"Producción. Se queda. También hay historial en la tarjeta de FGGV."}},{"id":"manus","name":"Manus","cat":"ferramenta","sug":"stop","who":"FGGV","n":1,"total":220.86,"totalUsd":40.3,"m":[220.86,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[40.3,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"IA","es":"IA"},"note":{"pt":"Uma compra no começo do projeto. Não voltou.","es":"Una compra al inicio del proyecto. No volvió."}},{"id":"namecheap","name":"Namecheap","cat":"infra","sug":"keep","who":"FGGV","n":1,"total":46.15,"totalUsd":8.42,"m":[46.15,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[8.42,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Domínio","es":"Dominio"},"note":{"pt":"Uma cobrança em setembro de 2025. Provável anuidade.","es":"Un cobro en septiembre de 2025. Probable anualidad."}},{"id":"highlevel","name":"HighLevel","cat":"ferramenta","sug":"keep","who":"ambos","n":46,"total":18399.01,"totalUsd":3422.98,"m":[0.0,2686.03,2312.48,5221.74,624.07,562.33,1920.66,1795.09,533.78,536.71,555.82,542.73,548.62,558.95],"u":[0.0,486.61,400.08,958.51,114.78,107.0,357.0,357.0,107.0,107.0,107.0,107.0,107.0,107.0],"util":{"pt":"CRM e e-mail","es":"CRM y correo"},"note":{"pt":"O CRM que fica. O total de vida é alto por crédito de WhatsApp na imersão. Hoje é cerca de R$ 550.","es":"El CRM que se queda. El total de vida es alto por crédito de WhatsApp en la inmersión. Hoy son cerca de R$ 550."}},{"id":"hetzner","name":"Hetzner","cat":"infra","sug":"keep","who":"ambos","n":15,"total":3173.75,"totalUsd":605.13,"m":[0.0,75.71,178.37,198.64,190.27,632.08,226.55,182.37,237.96,251.19,251.29,246.46,249.04,253.82],"u":[0.0,13.72,30.86,36.51,35.39,119.61,42.11,35.39,48.59,48.59,48.59,48.59,48.59,48.59],"util":{"pt":"Servidor","es":"Servidor"},"note":{"pt":"Infra do produto. Fica.","es":"Infra del producto. Se queda."}},{"id":"sendflow","name":"Sendflow / Unnichat","cat":"ferramenta","sug":"review","who":"FGGV","n":6,"total":10398.0,"totalUsd":2047.64,"m":[0.0,1500.0,0.0,0.0,0.0,0.0,0.0,2700.0,0.0,0.0,0.0,0.0,99.0,6099.0],"u":[0.0,271.74,0.0,0.0,0.0,0.0,0.0,543.31,0.0,0.0,0.0,0.0,19.04,1213.55],"util":{"pt":"WhatsApp","es":"WhatsApp"},"note":{"pt":"R$ 3.000 em 6 out (Send Flow) e R$ 3.000 em 17 out (Unnichat), mais R$ 99 em 25 out. Setembro também teve R$ 99. Abril já tinha R$ 2.700. Abrir as duas faturas de outubro.","es":"R$ 3.000 el 6 oct (Send Flow) y R$ 3.000 el 17 oct (Unnichat), más R$ 99 el 25 oct. Septiembre también tuvo R$ 99. Abril ya tenía R$ 2.700. Abrir las dos facturas de octubre."}},{"id":"meta_ads","name":"Meta Ads","cat":"midia","sug":"keep","who":"XABIA","n":68,"total":1101241.48,"totalUsd":209441.04,"m":[0.0,61249.7,13152.67,51971.09,28189.22,37227.45,92143.96,249819.18,95261.48,130464.25,91945.05,31198.25,70358.87,148260.31],"u":[0.0,11095.98,2275.56,9553.51,5243.14,7044.0,17127.13,48408.94,18825.88,25202.69,17707.31,6003.22,13502.42,27451.26],"util":{"pt":"Anúncio","es":"Anuncio"},"note":{"pt":"A folha grande. Agosto foi baixo, outubro disparou. Decisão de retorno, não de cancelar ferramenta.","es":"La hoja grande. Agosto fue bajo, octubre se disparó. Decisión de retorno, no de cancelar herramienta."}},{"id":"lucas","name":"Lucas","cat":"pessoa","sug":"stop","who":"FGGV","n":1,"total":1750.0,"totalUsd":317.03,"m":[0.0,1750.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,317.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Videomaker","es":"Videomaker"},"note":{"pt":"Um pagamento em outubro de 2025. Parou.","es":"Un pago en octubre de 2025. Paró."}},{"id":"semea","name":"SEMEA","cat":"pessoa","sug":"keep","who":"FGGV","n":12,"total":43250.0,"totalUsd":8290.19,"m":[0.0,6250.0,0.0,0.0,4000.0,2000.0,2000.0,4000.0,4000.0,5000.0,4000.0,4000.0,4000.0,4000.0],"u":[0.0,1152.48,0.0,0.0,743.52,380.37,371.75,743.49,801.83,996.81,769.97,788.6,775.64,765.73],"util":{"pt":"Consultoria","es":"Consultoría"},"note":{"pt":"R$ 4.000 por mês desde maio de 2026. Pessoa, não assinatura.","es":"R$ 4.000 al mes desde mayo de 2026. Persona, no suscripción."}},{"id":"davi","name":"Davi","cat":"pessoa","sug":"stop","who":"FGGV","n":1,"total":1500.0,"totalUsd":271.74,"m":[0.0,1500.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,271.74,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"WhatsApp","es":"WhatsApp"},"note":{"pt":"Um pagamento em dezembro de 2025. Parou.","es":"Un pago en diciembre de 2025. Paró."}},{"id":"turbo_cloud","name":"Turbo Cloud","cat":"infra","sug":"stop","who":"FGGV","n":6,"total":215.4,"totalUsd":39.57,"m":[0.0,35.9,35.9,35.9,35.9,35.9,35.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,6.5,6.21,6.59,6.93,6.67,6.67,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Servidor antigo","es":"Servidor viejo"},"note":{"pt":"Servidor anterior. Parou em março. O servidor de hoje é o Hetzner.","es":"Servidor anterior. Paró en marzo. El servidor de hoy es Hetzner."}},{"id":"greatapps","name":"GreatApps","cat":"ferramenta","sug":"stop","who":"FGGV","n":12,"total":991.9,"totalUsd":188.77,"m":[0.0,69.9,69.9,69.9,69.9,112.9,99.9,99.9,99.9,99.9,99.9,99.9,0.0,0.0],"u":[0.0,12.66,12.09,12.83,13.22,20.99,18.57,20.17,19.92,19.31,19.66,19.35,0.0,0.0],"util":{"pt":"Página","es":"Página"},"note":{"pt":"Páginas. A cobrança relevante parou.","es":"Páginas. El cobro relevante paró."}},{"id":"guilherme","name":"Guilherme","cat":"pessoa","sug":"stop","who":"FGGV","n":2,"total":1700.0,"totalUsd":309.97,"m":[0.0,950.0,0.0,750.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,172.1,0.0,137.87,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Videomaker de anúncio","es":"Videomaker de anuncio"},"note":{"pt":"Dois pagamentos, outubro e dezembro de 2025. Parou.","es":"Dos pagos, octubre y diciembre de 2025. Paró."}},{"id":"lucio","name":"Lúcio","cat":"pessoa","sug":"stop","who":"FGGV","n":1,"total":5000.0,"totalUsd":905.8,"m":[0.0,5000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,905.8,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Tráfego da imersão","es":"Tráfico de la inmersión"},"note":{"pt":"Um pagamento em outubro de 2025. Parou.","es":"Un pago en octubre de 2025. Paró."}},{"id":"eduzz","name":"Eduzz / tracker","cat":"ferramenta","sug":"cut","who":"FGGV","n":13,"total":6487.0,"totalUsd":1225.41,"m":[0.0,499.0,499.0,0.0,998.0,499.0,499.0,499.0,499.0,499.0,0.0,998.0,499.0,499.0],"u":[0.0,90.4,86.33,0.0,187.22,92.75,92.75,100.04,98.78,96.53,0.0,191.48,95.72,93.41],"util":{"pt":"Rastreio de funil","es":"Rastreo de funnel"},"note":{"pt":"Sai se o rastreio cabe no HighLevel. Hoje são R$ 499 por mês.","es":"Sale si el rastreo cabe en HighLevel. Hoy son R$ 499 al mes."}},{"id":"lujefferson","name":"Lujefferson","cat":"pessoa","sug":"stop","who":"FGGV","n":1,"total":3000.0,"totalUsd":519.03,"m":[0.0,0.0,3000.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,519.03,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Design","es":"Diseño"},"note":{"pt":"Um pagamento em novembro de 2025. Parou.","es":"Un pago en noviembre de 2025. Paró."}},{"id":"streamyard","name":"Streamyard","cat":"ferramenta","sug":"cut","who":"XABIA","n":12,"total":2825.59,"totalUsd":538.99,"m":[0.0,0.0,254.9,244.75,242.41,235.48,242.05,228.64,220.45,232.57,230.93,229.04,229.35,235.02],"u":[0.0,0.0,44.1,44.99,44.99,44.99,44.99,44.99,44.99,44.99,44.99,44.99,44.99,44.99],"util":{"pt":"Transmissão","es":"Transmisión"},"note":{"pt":"Terceira sala de live. Sai se a transmissão está no Zoom e no Hotwebinar.","es":"Tercera sala de live. Sale si la transmisión está en Zoom y Hotwebinar."}},{"id":"manychat","name":"Manychat","cat":"ferramenta","sug":"trim","who":"XABIA","n":32,"total":8934.69,"totalUsd":1713.96,"m":[0.0,0.0,674.06,624.79,917.38,980.88,861.61,1243.12,30.33,1304.71,529.37,630.3,127.79,1010.35],"u":[0.0,0.0,116.62,114.94,170.63,187.15,160.15,248.67,6.03,257.64,103.88,123.81,25.0,199.44],"util":{"pt":"Automação de WhatsApp","es":"Automatización de WhatsApp"},"note":{"pt":"Virou crédito, oscila de R$ 128 a R$ 1.305. Cabe teto. Não apagar o tubo.","es":"Pasó a ser crédito, oscila de R$ 128 a R$ 1.305. Cabe un techo. No borrar el tubo."}},{"id":"descript","name":"Descript","cat":"ferramenta","sug":"paid","who":"XABIA","n":3,"total":3284.7,"totalUsd":607.0,"m":[0.0,0.0,1641.52,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,179.39,1463.79],"u":[0.0,0.0,284.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,35.0,288.0],"util":{"pt":"Edição","es":"Edición"},"note":{"pt":"Anual pago em 17 de outubro. A decisão volta na renovação.","es":"Anual pagado el 17 de octubre. La decisión vuelve en la renovación."}},{"id":"capcut","name":"CapCut","cat":"ferramenta","sug":"keep","who":"XABIA","n":14,"total":1477.76,"totalUsd":279.86,"m":[0.0,0.0,231.08,108.75,107.47,212.07,107.55,103.16,99.72,100.56,103.84,101.4,102.49,99.67],"u":[0.0,0.0,39.98,19.99,19.99,39.98,19.99,19.99,19.99,19.99,19.99,19.99,19.99,19.99],"util":{"pt":"Editor de vídeo","es":"Editor de video"},"note":{"pt":"Editor barato, cerca de R$ 100. Fica.","es":"Editor barato, cerca de R$ 100. Se queda."}},{"id":"captions","name":"Captions","cat":"ferramenta","sug":"stop","who":"XABIA","n":3,"total":235.05,"totalUsd":41.96,"m":[0.0,0.0,115.48,119.57,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,19.98,21.98,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Legenda","es":"Subtítulo"},"note":{"pt":"Parou em dezembro de 2025.","es":"Paró en diciembre de 2025."}},{"id":"nize","name":"Nize","cat":"pessoa","sug":"stop","who":"FGGV","n":1,"total":1200.0,"totalUsd":207.61,"m":[0.0,0.0,1200.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,207.61,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Videomaker","es":"Videomaker"},"note":{"pt":"Um pagamento em novembro de 2025. Parou.","es":"Un pago en noviembre de 2025. Paró."}},{"id":"elevenlabs","name":"ElevenLabs","cat":"ferramenta","sug":"trim","who":"ambos","n":19,"total":2260.0,"totalUsd":425.48,"m":[0.0,0.0,553.34,62.98,243.1,115.15,118.36,54.49,110.31,113.83,114.28,113.58,224.72,435.86],"u":[0.0,0.0,95.73,11.56,45.19,22.0,22.0,11.0,22.0,22.0,22.0,22.0,44.0,86.0],"util":{"pt":"Voz","es":"Voz"},"note":{"pt":"Outubro teve cinco cobranças (US$ 10, 10, 22, 22 e 22). Voltar a um plano.","es":"Octubre tuvo cinco cobros (US$ 10, 10, 22, 22 y 22). Volver a un plan."}},{"id":"aesthetic","name":"Aesthetic","cat":"ferramenta","sug":"stop","who":"XABIA","n":1,"total":108.75,"totalUsd":19.99,"m":[0.0,0.0,0.0,108.75,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,19.99,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Foto","es":"Foto"},"note":{"pt":"Uma compra. Não voltou.","es":"Una compra. No volvió."}},{"id":"vimeo","name":"Vimeo","cat":"ferramenta","sug":"stop","who":"XABIA","n":1,"total":1100.21,"totalUsd":202.55,"m":[0.0,0.0,0.0,1100.21,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,202.55,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Hospedagem de vídeo","es":"Alojamiento de video"},"note":{"pt":"Uma compra em dezembro de 2025. O vídeo hoje está no Panda.","es":"Una compra en diciembre de 2025. El video hoy está en Panda."}},{"id":"zoom","name":"Zoom","cat":"ferramenta","sug":"keep","who":"XABIA","n":13,"total":2499.78,"totalUsd":484.53,"m":[0.0,0.0,0.0,0.0,277.14,89.35,91.41,87.76,236.91,336.02,347.98,339.79,343.48,349.94],"u":[0.0,0.0,0.0,0.0,50.97,16.99,16.99,16.99,47.64,66.99,66.99,66.99,66.99,66.99],"util":{"pt":"Sessão ao vivo","es":"Sesión en vivo"},"note":{"pt":"Sessão do SHIFT. Fica.","es":"Sesión de SHIFT. Se queda."}},{"id":"supabase","name":"Supabase","cat":"infra","sug":"keep","who":"XABIA","n":11,"total":1670.07,"totalUsd":323.08,"m":[0.0,0.0,0.0,0.0,134.41,167.16,177.86,173.93,174.0,173.95,175.79,182.05,180.32,130.6],"u":[0.0,0.0,0.0,0.0,25.0,31.97,33.06,35.0,34.35,34.35,34.35,35.0,35.0,25.0],"util":{"pt":"Banco de dados","es":"Base de datos"},"note":{"pt":"Infra do produto. Fica.","es":"Infra del producto. Se queda."}},{"id":"webinarjam","name":"WebinarJam","cat":"ferramenta","sug":"stop","who":"XABIA","n":2,"total":10.61,"totalUsd":2.0,"m":[0.0,0.0,0.0,0.0,5.38,5.23,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,1.0,1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Webinar","es":"Webinar"},"note":{"pt":"Teste no começo. O webinar de hoje é o Hotwebinar.","es":"Prueba al inicio. El webinar de hoy es Hotwebinar."}},{"id":"gemini","name":"Gemini","cat":"ferramenta","sug":"stop","who":"FGGV","n":2,"total":212.45,"totalUsd":40.2,"m":[0.0,0.0,0.0,0.0,200.0,12.45,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,37.82,2.38,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"IA de texto","es":"IA de texto"},"note":{"pt":"Janeiro e fevereiro. Não voltou.","es":"Enero y febrero. No volvió."}},{"id":"higgsfield","name":"Higgsfield","cat":"ferramenta","sug":"stop","who":"XABIA","n":1,"total":4691.85,"totalUsd":896.4,"m":[0.0,0.0,0.0,0.0,0.0,4691.85,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,896.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Vídeo com IA","es":"Video con IA"},"note":{"pt":"Uma compra em fevereiro, R$ 4,7 mil. Não voltou.","es":"Una compra en febrero, R$ 4,7 mil. No volvió."}},{"id":"openrouter","name":"OpenRouter","cat":"ferramenta","sug":"keep","who":"ambos","n":13,"total":2118.54,"totalUsd":409.7,"m":[0.0,0.0,0.0,0.0,0.0,59.82,0.0,0.0,0.0,181.63,345.63,610.9,803.46,117.1],"u":[0.0,0.0,0.0,0.0,0.0,11.12,0.0,0.0,0.0,35.36,67.5,120.0,154.12,21.6],"util":{"pt":"IA sob uso","es":"IA por uso"},"note":{"pt":"Setembro R$ 803, outubro caiu para R$ 117. Cabe um teto, não um corte.","es":"Septiembre R$ 803, octubre bajó a R$ 117. Cabe un techo, no un corte."}},{"id":"photo_video","name":"Foto e vídeo","cat":"pessoa","sug":"stop","who":"XABIA","n":6,"total":12371.22,"totalUsd":2355.93,"m":[0.0,0.0,0.0,0.0,0.0,0.0,8339.0,2267.69,0.0,1764.53,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,1550.0,455.93,0.0,350.0,0.0,0.0,0.0,0.0],"util":{"pt":"Captação","es":"Captura"},"note":{"pt":"Equipe de foto e vídeo. Parou em junho.","es":"Equipo de foto y video. Paró en junio."}},{"id":"inlead","name":"Inlead","cat":"ferramenta","sug":"stop","who":"FGGV","n":4,"total":718.16,"totalUsd":140.07,"m":[0.0,0.0,0.0,0.0,0.0,0.0,127.16,197.0,197.0,197.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,23.64,39.33,39.29,37.81,0.0,0.0,0.0,0.0],"util":{"pt":"Página","es":"Página"},"note":{"pt":"Parou em junho.","es":"Paró en junio."}},{"id":"intl_fee","name":"Taxa internacional","cat":"taxa","sug":"keep","who":"XABIA","n":9,"total":355.19,"totalUsd":68.2,"m":[0.0,0.0,0.0,0.0,0.0,0.0,101.09,32.14,32.52,52.85,34.54,34.9,67.15,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,18.79,6.43,6.43,10.21,6.75,6.71,12.88,0.0],"util":{"pt":"Taxa do cartão","es":"Cargo de la tarjeta"},"note":{"pt":"Acompanha a compra em dólar. Cai quando cair a compra, não sozinha.","es":"Acompaña la compra en dólares. Baja cuando baja la compra, no sola."}},{"id":"heygen","name":"HeyGen","cat":"ferramenta","sug":"review","who":"XABIA","n":8,"total":1559.12,"totalUsd":308.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,222.39,215.6,227.45,225.85,224.0,224.31,219.52],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,44.0,44.0,44.0,44.0,44.0,44.0,44.0],"util":{"pt":"Avatar","es":"Avatar"},"note":{"pt":"Cerca de R$ 220 por mês. Sai só se o avatar parou.","es":"Cerca de R$ 220 al mes. Sale solo si el avatar paró."}},{"id":"vortex","name":"Vortex","cat":"pessoa","sug":"stop","who":"FGGV","n":2,"total":10000.0,"totalUsd":2007.73,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,5000.0,5000.0,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,1003.9,1003.83,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Copy","es":"Copy"},"note":{"pt":"Copywriter. Dois pagamentos, abril e maio. Parou.","es":"Copywriter. Dos pagos, abril y mayo. Paró."}},{"id":"lawyer","name":"Advogado","cat":"pessoa","sug":"stop","who":"XABIA","n":1,"total":1227.95,"totalUsd":250.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1227.95,0.0,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,250.0,0.0,0.0,0.0,0.0,0.0],"util":{"pt":"Jurídico","es":"Jurídico"},"note":{"pt":"Um pagamento em maio. Pontual.","es":"Un pago en mayo. Puntual."}},{"id":"soundcloud","name":"SoundCloud","cat":"ferramenta","sug":"cut","who":"FGGV","n":6,"total":184.19,"totalUsd":36.44,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,30.73,30.67,30.7,30.71,30.71,30.67],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,6.27,6.03,6.01,5.95,6.03,6.15],"util":{"pt":"Áudio","es":"Audio"},"note":{"pt":"Sem função vista no produto. Corte limpo da FGGV, cerca de R$ 30.","es":"Sin función vista en el producto. Corte limpio de FGGV, cerca de R$ 30."}},{"id":"kie","name":"Kie","cat":"ferramenta","sug":"review","who":"ambos","n":10,"total":1108.81,"totalUsd":214.51,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,26.66,0.0,0.0,304.43,558.98,218.74],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,5.32,0.0,0.0,58.33,108.16,42.7],"util":{"pt":"API de imagem","es":"API de imagen"},"note":{"pt":"Pode ser o motor de produção. Confirmar uso antes de cortar.","es":"Puede ser el motor de producción. Confirmar uso antes de cortar."}},{"id":"panda","name":"Panda Video","cat":"infra","sug":"keep","who":"FGGV","n":6,"total":3054.29,"totalUsd":596.58,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,187.9,580.24,731.4,518.25,518.25,518.25],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,37.2,111.82,144.36,100.65,99.68,102.87],"util":{"pt":"Área de membros","es":"Área de miembros"},"note":{"pt":"Player do curso, cerca de R$ 518 por mês. Fica se é a área de membros.","es":"Player del curso, cerca de R$ 518 al mes. Se queda si es el área de miembros."}},{"id":"premios","name":"Prêmios e envios","cat":"pontual","sug":"stop","who":"XABIA","n":5,"total":577.41,"totalUsd":112.34,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,234.34,136.15,206.92,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,45.29,26.6,40.45,0.0,0.0],"util":{"pt":"Brinde","es":"Regalo"},"note":{"pt":"Sorteio e envio. Pontual.","es":"Sorteo y envío. Puntual."}},{"id":"bunny","name":"Bunny","cat":"infra","sug":"review","who":"XABIA","n":2,"total":151.48,"totalUsd":30.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,51.7,0.0,0.0,0.0,99.78],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.0,0.0,0.0,0.0,20.0],"util":{"pt":"CDN","es":"CDN"},"note":{"pt":"Pode ser o site, enquanto o Panda é o curso. Confirmar antes de cortar.","es":"Puede ser el sitio, mientras Panda es el curso. Confirmar antes de cortar."}},{"id":"content_tool","name":"Content tool","cat":"ferramenta","sug":"review","who":"XABIA","n":2,"total":380.89,"totalUsd":73.75,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,306.16,74.73,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,59.0,14.75,0.0,0.0,0.0],"util":{"pt":"Raspagem de conteúdo","es":"Raspado de contenido"},"note":{"pt":"Duas cobranças, junho e julho. Confirmar se ainda se usa.","es":"Dos cobros, junio y julio. Confirmar si todavía se usa."}},{"id":"set_bg","name":"Fundo de peça","cat":"pontual","sug":"stop","who":"XABIA","n":2,"total":357.96,"totalUsd":68.91,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,357.96,0.0,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,68.91,0.0,0.0,0.0,0.0],"util":{"pt":"Arte de anúncio","es":"Arte de anuncio"},"note":{"pt":"Duas cobranças em junho. Pontual.","es":"Dos cobros en junio. Puntual."}},{"id":"hotwebinar","name":"Hotwebinar","cat":"ferramenta","sug":"review","who":"FGGV","n":10,"total":5527.39,"totalUsd":1065.23,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1394.0,1394.0,697.0,1045.39,997.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,273.73,270.27,135.4,200.32,185.51],"util":{"pt":"Webinar","es":"Webinar"},"note":{"pt":"O plano foi de R$ 697 para R$ 997 em 29 de setembro. O mês fecha em R$ 1.045 por um lançamento de R$ 48 junto do plano. Em agosto um crédito de R$ 697 anula a cobrança do dia 2.","es":"El plan pasó de R$ 697 a R$ 997 el 29 de septiembre. El mes cierra en R$ 1.045 por un movimiento de R$ 48 junto al plan. En agosto un crédito de R$ 697 anula el cobro del día 2."}},{"id":"vercel","name":"Vercel","cat":"infra","sug":"keep","who":"XABIA","n":4,"total":518.77,"totalUsd":100.5,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,105.49,101.82,102.51,208.95],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,20.5,20.0,20.0,40.0],"util":{"pt":"Site","es":"Sitio"},"note":{"pt":"Infra do produto. Fica.","es":"Infra del producto. Se queda."}},{"id":"lyca","name":"Lyca","cat":"infra","sug":"keep","who":"XABIA","n":5,"total":2186.82,"totalUsd":426.18,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1778.25,242.32,82.11,84.14],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,347.43,47.25,15.75,15.75],"util":{"pt":"Linha de suporte","es":"Línea de soporte"},"note":{"pt":"WhatsApp de atendimento. Fica enquanto o suporte estiver no ar.","es":"WhatsApp de atención. Se queda mientras el soporte esté en el aire."}},{"id":"skool","name":"Skool","cat":"ferramenta","sug":"stop","who":"XABIA","n":1,"total":502.2,"totalUsd":99.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,502.2,0.0,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,99.0,0.0,0.0,0.0],"util":{"pt":"Comunidade","es":"Comunidad"},"note":{"pt":"Uma compra em julho. Não voltou.","es":"Una compra en julio. No volvió."}},{"id":"repurpose","name":"Repurpose.io","cat":"ferramenta","sug":"cut","who":"XABIA","n":3,"total":541.04,"totalUsd":105.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,177.71,180.5,182.83],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,35.0,35.0,35.0],"util":{"pt":"Recorte de conteúdo","es":"Recorte de contenido"},"note":{"pt":"O mesmo trabalho do CapCut e do Descript.","es":"El mismo trabajo de CapCut y Descript."}},{"id":"hardware","name":"Disco e memória","cat":"pontual","sug":"stop","who":"XABIA","n":2,"total":2984.74,"totalUsd":576.81,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,468.02,2516.72,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,89.98,486.83,0.0],"util":{"pt":"Hardware","es":"Hardware"},"note":{"pt":"Cartão SD e disco. Pontual, agosto e setembro.","es":"Tarjeta SD y disco. Puntual, agosto y septiembre."}},{"id":"algrow","name":"Algrow","cat":"ferramenta","sug":"stop","who":"XABIA","n":1,"total":128.78,"totalUsd":25.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,128.78,0.0,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,25.0,0.0,0.0],"util":{"pt":"Crescimento","es":"Crecimiento"},"note":{"pt":"Uma compra. Não voltou.","es":"Una compra. No volvió."}},{"id":"format_finder","name":"Format Finder","cat":"ferramenta","sug":"cut","who":"XABIA","n":4,"total":983.71,"totalUsd":191.75,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,379.74,306.75,297.22],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,73.75,59.0,59.0],"util":{"pt":"Recorte de conteúdo","es":"Recorte de contenido"},"note":{"pt":"Quarto recorte, sem um trabalho só dele. Cerca de R$ 300.","es":"Cuarto recorte, sin un trabajo solo suyo. Cerca de R$ 300."}},{"id":"chatgpt","name":"ChatGPT","cat":"ferramenta","sug":"cut","who":"XABIA","n":3,"total":2377.44,"totalUsd":467.76,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1370.69,1006.75],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,267.94,199.82],"util":{"pt":"IA de texto","es":"IA de texto"},"note":{"pt":"A conta nova de outubro foi R$ 1.007. Setembro soma R$ 1.371, em duas cobranças (R$ 511 e R$ 859). Claude e Grok cobrem o trabalho.","es":"La cuenta nueva de octubre fue R$ 1.007. Septiembre suma R$ 1.371, en dos cobros (R$ 511 y R$ 859). Claude y Grok cubren el trabajo."}},{"id":"vidq","name":"VIDQ","cat":"ferramenta","sug":"cut","who":"XABIA","n":2,"total":97.1,"totalUsd":19.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,49.11,47.99],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,9.5,9.5],"util":{"pt":"Vídeo","es":"Video"},"note":{"pt":"Residual, cerca de R$ 48. O editor que fica é o CapCut.","es":"Residual, cerca de R$ 48. El editor que se queda es CapCut."}},{"id":"grok","name":"Grok","cat":"ferramenta","sug":"review","who":"XABIA","n":2,"total":3190.32,"totalUsd":600.0,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1563.96,1626.36],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,300.0,300.0],"util":{"pt":"IA de texto","es":"IA de texto"},"note":{"pt":"Maior assinatura de IA em outubro, R$ 1.626. Decisão de assentos.","es":"La suscripción de IA más grande en octubre, R$ 1.626. Decisión de asientos."}},{"id":"cloud_avulso","name":"Cloud avulso","cat":"infra","sug":"review","who":"FGGV","n":1,"total":18.72,"totalUsd":3.63,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,18.72,0.0],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,3.63,0.0],"util":{"pt":"Nuvem sem nome","es":"Nube sin nombre"},"note":{"pt":"R$ 19 em setembro, cartão FGGV, descrição Cloud H72r9c.","es":"R$ 19 en septiembre, tarjeta FGGV, descripción Cloud H72r9c."}},{"id":"cloudflare","name":"Cloudflare","cat":"infra","sug":"keep","who":"XABIA","n":1,"total":52.15,"totalUsd":10.46,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,52.15],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,10.46],"util":{"pt":"Domínio e DNS","es":"Dominio y DNS"},"note":{"pt":"Infra do produto. Uma cobrança em outubro.","es":"Infra del producto. Un cobro en octubre."}},{"id":"google_cloud","name":"Google Cloud","cat":"infra","sug":"review","who":"FGGV","n":1,"total":401.81,"totalUsd":77.15,"m":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,401.81],"u":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,77.15],"util":{"pt":"Nuvem","es":"Nube"},"note":{"pt":"R$ 402 em 1º de outubro, no cartão da FGGV, nome Wfzxlt. Uma vez, opaco.","es":"R$ 402 el 1 de octubre, en la tarjeta de FGGV, nombre Wfzxlt. Una vez, opaco."}}]};
+const T = {
+  pt: {
+    title:"Mesa de corte",
+    sub:"Cada despesa, mês a mês. Setembro de 2025 a outubro de 2026.",
+    search:"Buscar despesa",
+    nomedia:"Esconder mídia",
+    col:{expense:"Despesa", total:"Total", pct:"%", rate:"Média 3m", trend:"Tendência", sug:"Sugestão", util:"Utilidade", cat:"Categoria", who:"Paga", note:"Leitura"},
+    k1:"Total do período", k2:"Mídia", k3:"Fora da mídia, média ago–out", k4:"Corte proposto, média ago–out",
+    all:"Tudo", empty:"Nada nesse filtro.",
+    months:["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],
+    cat:{midia:"Mídia", pessoa:"Pessoa", ferramenta:"Ferramenta", infra:"Infra", pontual:"Pontual", taxa:"Taxa"},
+    sug:{cut:"Cortar", trim:"Reduzir", keep:"Manter", review:"Revisar", stop:"Já parou", paid:"Já pago"},
+    who:{XABIA:"XABIA", FGGV:"FGGV", ambos:"As duas", all:"Quem paga"},
+    hint:"Arrasta o título para mudar a coluna de lugar. Clique no título ordena. O % é a fatia daquele custo no livro inteiro. O gráfico são os 14 meses, mais escuro em agosto, setembro e outubro. Célula escura na grade é o pico da linha. Média 3m conta o mês zerado. R$ ou US$ troca a folha. A leitura continua em reais. A linha de soma segue o filtro.",
+    foot:"441 lançamentos, 9 linhas repetidas fora. Total exato do CSV: R$ 1.299.702,88 e US$ 247.334,43. O dólar é o de cada compra, não uma cotação única. Células arredondadas."
+  },
+  es: {
+    title:"Mesa de corte",
+    sub:"Cada gasto, mes a mes. Septiembre de 2025 a octubre de 2026.",
+    search:"Buscar gasto",
+    nomedia:"Ocultar pauta",
+    col:{expense:"Gasto", total:"Total", pct:"%", rate:"Media 3m", trend:"Tendencia", sug:"Sugerencia", util:"Utilidad", cat:"Categoría", who:"Paga", note:"Lectura"},
+    k1:"Total del período", k2:"Pauta", k3:"Fuera de la pauta, media ago–oct", k4:"Corte propuesto, media ago–oct",
+    all:"Todo", empty:"Nada en este filtro.",
+    months:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],
+    cat:{midia:"Pauta", pessoa:"Persona", ferramenta:"Herramienta", infra:"Infra", pontual:"Puntual", taxa:"Cargo"},
+    sug:{cut:"Cortar", trim:"Bajar", keep:"Mantener", review:"Revisar", stop:"Ya paró", paid:"Ya pagado"},
+    who:{XABIA:"XABIA", FGGV:"FGGV", ambos:"Las dos", all:"Quién paga"},
+    hint:"Arrastra el título para mover la columna. Un clic en el título ordena. El % es la parte de ese gasto en el libro entero. El gráfico son los 14 meses, más oscuro en agosto, septiembre y octubre. La celda oscura en la grilla es el pico de la línea. Media 3m cuenta el mes en cero. R$ o US$ cambia la hoja. La lectura sigue en reales. La línea de suma sigue el filtro.",
+    foot:"441 movimientos, 9 líneas repetidas fuera. Total exacto del CSV: R$ 1.299.702,88 y US$ 247.334,43. El dólar es el de cada compra, no un tipo de cambio único. Celdas redondeadas."
+  }
+};
+const params = new URLSearchParams(location.search);
+let lang = params.get("lang")==="es" ? "es" : (localStorage.getItem("mesa-lang")||"pt");
+let moeda = params.get("moeda")==="usd" ? "usd" : (params.get("moeda")==="brl" ? "brl" : (localStorage.getItem("mesa-moeda")||"brl"));
+let sort = {key:"total", dir:-1};
+const rateIdx = DATA.months.map((m,i)=> m>="2026-08" && m<="2026-10" ? i : -1).filter(i=>i>=0);
+const priorIdx = DATA.months.map((m,i)=> m>="2026-05" && m<="2026-07" ? i : -1).filter(i=>i>=0);
+
+function t(k){ return T[lang][k]; }
+function col(k){ return T[lang].col[k]; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function reais(n){
+  if (n==null || Math.abs(n)<0.5) return "";
+  const v = Math.round(n);
+  const s = Math.abs(v).toLocaleString("pt-BR");
+  return v<0 ? "−"+s : s;
+}
+function series(r){ return moeda==="usd" ? r.u : r.m; }
+function tot(r){ return moeda==="usd" ? r.totalUsd : r.total; }
+function book(){ return moeda==="usd" ? DATA.grandUsd : DATA.grand; }
+function sym(){ return moeda==="usd" ? "US$" : "R$"; }
+function rateOf(r){
+  const m = series(r);
+  const s = rateIdx.reduce((a,i)=>a+(m[i]||0),0);
+  return s/rateIdx.length;
+}
+function priorOf(r){
+  const m = series(r);
+  return priorIdx.reduce((a,i)=>a+(m[i]||0),0)/priorIdx.length;
+}
+function trendScore(r){ return rateOf(r)-priorOf(r); }
+function pctFmt(pct){
+  if (!(pct>0)) return "";
+  if (pct<0.1) return "<0,1%";
+  if (pct>99.95) return "100%";
+  return pct.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+"%";
+}
+function spark(values){
+  const w=88,h=22,n=values.length;
+  const max=Math.max(...values.map(v=>Math.abs(v)||0),0);
+  if(!max) return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="${h-1}" x2="${w}" y2="${h-1}" stroke="#e3ddd3" stroke-width="1"/></svg>`;
+  const neg=values.some(v=>v<-0.5);
+  const base=neg?h/2:h-1;
+  const bw=w/n;
+  const rects=values.map((v,i)=>{
+    const mag=Math.abs(v)/max;
+    const bh=Math.abs(v)<0.5?0:Math.max(1,mag*(neg?h/2-1:h-2));
+    const x=(i*bw+0.7).toFixed(1);
+    const ww=Math.max(1.2,bw-1.4).toFixed(1);
+    const y=(v<0?base:base-bh).toFixed(1);
+    const fill=v<0?"#8c2f2f":(i>=n-3?"#1c1916":"#b7b0a6");
+    return `<rect x="${x}" y="${y}" width="${ww}" height="${bh.toFixed(1)}" fill="${fill}"/>`;
+  }).join("");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${rects}</svg>`;
+}
+function passes(r){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  if (q && !(r.name+" "+r.util[lang]+" "+r.note[lang]).toLowerCase().includes(q)) return false;
+  if (document.getElementById("cat").value && r.cat!==document.getElementById("cat").value) return false;
+  if (document.getElementById("sug").value && r.sug!==document.getElementById("sug").value) return false;
+  if (document.getElementById("who").value && r.who!==document.getElementById("who").value) return false;
+  if (document.getElementById("nomedia").checked && r.cat==="midia") return false;
+  return true;
+}
+function heat(v, max){
+  if (!v || !max) return "";
+  const t = Math.min(1, Math.abs(v)/max);
+  const a = (0.06+t*0.34).toFixed(3);
+  return v<0 ? `background:rgba(140,47,47,${a})` : `background:rgba(28,25,22,${a})`;
+}
+function applyChrome(){
+  document.documentElement.lang = lang==="pt" ? "pt-BR" : "es-419";
+  document.querySelectorAll("[data-t]").forEach(el=> el.textContent = t(el.dataset.t));
+  document.querySelectorAll("[data-t-ph]").forEach(el=> el.placeholder = t(el.dataset.tPh));
+  document.querySelectorAll(".idiomas button").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.lang===lang)));
+  document.querySelectorAll(".moedas button").forEach(b=> b.setAttribute("aria-pressed", String(b.dataset.moeda===moeda)));
+  const cat = document.getElementById("cat"), sug=document.getElementById("sug"), who=document.getElementById("who");
+  const cv=cat.value, sv=sug.value, wv=who.value;
+  cat.innerHTML = `<option value="">${esc(t("all"))}</option>` + Object.entries(t("cat")).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+  sug.innerHTML = `<option value="">${esc(t("all"))}</option>` + Object.entries(t("sug")).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join("");
+  who.innerHTML = `<option value="">${esc(t("who").all)}</option>` + ["XABIA","FGGV","ambos"].map(k=>`<option value="${k}">${esc(t("who")[k])}</option>`).join("");
+  cat.value=cv; sug.value=sv; who.value=wv;
+  document.getElementById("hint").textContent = t("hint");
+  document.getElementById("foot").textContent = t("foot");
+}
+function headCell(label, key, cls){
+  const on = sort.key===key ? (sort.dir<0?" ↓":" ↑") : "";
+  return `<th class="${cls||""}" data-k="${key}" data-sort="${key}">${esc(label)}${on}<i class="resize" data-col="${key}"></i></th>`;
+}
+function baseKeys(){
+  return ["name","total","pct","trend"].concat(DATA.months.map((_,i)=>"m"+i), ["rate","sug","util","cat","who","note"]);
+}
+let order = null;
+function colKeys(){ return order; }
+function loadOrder(){
+  const base = baseKeys();
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem("mesa-colo")||"[]") || []; } catch (e) { saved = []; }
+  const next = saved.filter(k=>base.includes(k));
+  base.forEach(k=>{ if (!next.includes(k)) next.push(k); });
+  order = next;
+}
+loadOrder();
+const DEFAULT_W = {name:232,total:112,pct:72,trend:100,rate:88,sug:108,util:168,cat:120,who:88,note:280};
+function defW(k){ return DEFAULT_W[k] || (String(k).startsWith("m") ? 78 : 80); }
+function minW(k){
+  if (k==="name") return 140;
+  if (k==="total") return 80;
+  if (k==="pct") return 52;
+  if (k==="trend") return 64;
+  if (String(k).startsWith("m")) return 44;
+  return 56;
+}
+let widths = {};
+function loadWidths(){
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("mesa-colw")||"{}") || {}; } catch (e) { saved = {}; }
+  widths = {};
+  colKeys().forEach(k=>{
+    const n = Number(saved[k]);
+    widths[k] = n >= minW(k) ? Math.round(n) : defW(k);
+  });
+}
+function applyPins(){
+  const left = {};
+  let x = 0, end = null;
+  for (const k of colKeys()){
+    if (k!=="name" && k!=="total" && k!=="pct") break;
+    left[k] = x;
+    x += widths[k];
+    end = k;
+  }
+  document.querySelectorAll("#head th, #sum th, #body td").forEach(el=>{
+    const k = el.dataset.k;
+    el.classList.remove("pin","pin-end");
+    el.style.left = "";
+    if (left[k]==null) return;
+    el.classList.add("pin");
+    if (k===end) el.classList.add("pin-end");
+    el.style.left = left[k]+"px";
+  });
+}
+function applyWidths(){
+  document.documentElement.style.setProperty("--name", widths.name+"px");
+  document.documentElement.style.setProperty("--total", widths.total+"px");
+  document.documentElement.style.setProperty("--pct", widths.pct+"px");
+  const keys = colKeys();
+  document.getElementById("cols").innerHTML = keys.map(k=>`<col style="width:${widths[k]}px">`).join("");
+  document.querySelector(".sheet table").style.width = keys.reduce((a,k)=>a+widths[k],0)+"px";
+  applyPins();
+}
+loadWidths();
+function render(){
+  applyChrome();
+  const rows = DATA.rows.filter(passes);
+  const viewTotal = rows.reduce((a,r)=>a+tot(r),0);
+  const dir = sort.dir;
+  const key = sort.key;
+  rows.sort((a,b)=>{
+    let av, bv;
+    if (key==="name"){ av=a.name; bv=b.name; return av.localeCompare(bv)*dir; }
+    if (key==="util"){ av=a.util[lang]; bv=b.util[lang]; return av.localeCompare(bv)*dir; }
+    if (key==="note"){ av=a.note[lang]; bv=b.note[lang]; return av.localeCompare(bv)*dir; }
+    if (key==="cat"){ av=t("cat")[a.cat]; bv=t("cat")[b.cat]; return av.localeCompare(bv)*dir; }
+    if (key==="sug"){ av=t("sug")[a.sug]; bv=t("sug")[b.sug]; return av.localeCompare(bv)*dir; }
+    if (key==="who"){ av=a.who; bv=b.who; return av.localeCompare(bv)*dir; }
+    if (key==="pct" || key==="total"){ av=tot(a); bv=tot(b); }
+    else if (key==="rate"){ av=rateOf(a); bv=rateOf(b); }
+    else if (key==="trend"){ av=trendScore(a); bv=trendScore(b); }
+    else if (key.startsWith("m")){ const i=+key.slice(1); av=series(a)[i]||0; bv=series(b)[i]||0; }
+    else av=bv=0;
+    return (av-bv)*dir;
+  });
+  const monthSums = DATA.months.map((_,i)=> rows.reduce((a,r)=>a+(series(r)[i]||0),0));
+  const rateSum = rows.reduce((a,r)=>a+rateOf(r),0);
+  const bookShare = book() ? viewTotal/book()*100 : 0;
+  function headFor(k){
+    if (k==="name") return headCell(col("expense"),"name","left name");
+    if (k==="total") return headCell(col("total")+" "+sym(),"total","total");
+    if (k==="pct") return headCell(col("pct"),"pct","pct");
+    if (k==="trend") return headCell(col("trend"),"trend","sparkh");
+    if (k==="rate") return headCell(col("rate"),"rate");
+    if (k==="sug") return headCell(col("sug"),"sug","left");
+    if (k==="util") return headCell(col("util"),"util","left");
+    if (k==="cat") return headCell(col("cat"),"cat","left");
+    if (k==="who") return headCell(col("who"),"who","left");
+    if (k==="note") return headCell(col("note"),"note","left");
+    const i = +k.slice(1);
+    const ym = DATA.months[i];
+    const [y,m] = ym.split("-");
+    const win = ym>="2026-08" && ym<="2026-10" ? "win" : "";
+    return headCell(t("months")[+m-1]+"/"+y.slice(2), k, win);
+  }
+  function sumFor(k){
+    if (k==="name") return `<th data-k="name" class="left name">${rows.length}</th>`;
+    if (k==="total") return `<th data-k="total" class="total num">${reais(viewTotal)}</th>`;
+    if (k==="pct") return `<th data-k="pct" class="pct num">${pctFmt(bookShare)}</th>`;
+    if (k==="trend") return `<th data-k="trend" class="sparkh"></th>`;
+    if (k==="rate") return `<th data-k="rate" class="num">${reais(rateSum)}</th>`;
+    if (String(k).startsWith("m")) return `<th data-k="${k}" class="num">${reais(monthSums[+k.slice(1)])}</th>`;
+    return `<th data-k="${k}"></th>`;
+  }
+  document.getElementById("head").innerHTML = colKeys().map(headFor).join("");
+  document.getElementById("sum").innerHTML = colKeys().map(sumFor).join("");
+  const body = rows.map(r=>{
+    const monthsV = series(r);
+    const max = Math.max(...monthsV.map(v=>Math.abs(v)||0), 0);
+    const pct = book() ? (tot(r)/book()*100) : 0;
+    const rt = rateOf(r);
+    const cell = k=>{
+      if (k==="name") return `<td data-k="name" class="name"><span class="nm">${esc(r.name)}</span><span class="mini">${esc(r.util[lang])}</span></td>`;
+      if (k==="total") return `<td data-k="total" class="total num">${reais(tot(r))}</td>`;
+      if (k==="pct") return `<td data-k="pct" class="pct num">${pctFmt(pct)}</td>`;
+      if (k==="trend") return `<td data-k="trend" class="sparkcell">${spark(monthsV)}</td>`;
+      if (k==="rate") return `<td data-k="rate" class="num">${reais(rt)}</td>`;
+      if (k==="sug") return `<td data-k="sug"><span class="pill ${r.sug}">${esc(t("sug")[r.sug])}</span></td>`;
+      if (k==="util") return `<td data-k="util">${esc(r.util[lang])}</td>`;
+      if (k==="cat") return `<td data-k="cat">${esc(t("cat")[r.cat])}</td>`;
+      if (k==="who") return `<td data-k="who">${esc(t("who")[r.who])}</td>`;
+      if (k==="note") return `<td data-k="note" class="note" title="${esc(r.note[lang])}">${esc(r.note[lang])}</td>`;
+      const v = monthsV[+k.slice(1)]||0;
+      const cls = v<0 ? "num neg" : "num";
+      return `<td data-k="${k}" class="${cls}" style="${heat(v,max)}" title="${v?v.toLocaleString("pt-BR",{minimumFractionDigits:2}):""}">${reais(v)}</td>`;
+    };
+    return `<tr class="${r.sug}">${colKeys().map(cell).join("")}</tr>`;
+  }).join("");
+  document.getElementById("body").innerHTML = body || `<tr><td class="empty" colspan="${colKeys().length}">${esc(t("empty"))}</td></tr>`;
+
+  const media = DATA.rows.filter(r=>r.cat==="midia").reduce((a,r)=>a+tot(r),0);
+  const restRows = DATA.rows.filter(r=>r.cat!=="midia");
+  const restRate = restRows.reduce((a,r)=>a+rateOf(r),0);
+  const cutRate = DATA.rows.filter(r=>r.sug==="cut").reduce((a,r)=>a+rateOf(r),0);
+  const mediaPct = book() ? Math.round(media/book()*100) : 0;
+  const per = lang==="es" ? "/mes" : "/mês";
+  const card = (k,v,cls)=>`<div class="kpi${cls?' '+cls:''}"><span>${esc(t(k))}</span><b>${v}</b></div>`;
+  document.getElementById("kpis").innerHTML =
+    card("k1", sym()+" "+reais(book())) +
+    card("k2", sym()+" "+reais(media)+" · "+mediaPct+"%") +
+    card("k3", sym()+" "+reais(restRate)+per) +
+    card("k4", sym()+" "+reais(cutRate)+per, "cut");
+  applyWidths();
+}
+let colDrag = null;
+let colMove = null;
+let suppressSort = false;
+function dropIndex(clientX){
+  const ths = [...document.querySelectorAll("#head th")];
+  for (let i=0;i<ths.length;i++){
+    const r = ths[i].getBoundingClientRect();
+    if (clientX < r.left + r.width/2) return i;
+  }
+  return ths.length;
+}
+document.getElementById("head").addEventListener("mousedown", e=>{
+  const h = e.target.closest(".resize");
+  if (h){
+    e.preventDefault();
+    e.stopPropagation();
+    colDrag = {key:h.dataset.col, x:e.clientX, w:widths[h.dataset.col], moved:false};
+    document.body.classList.add("resizing");
+    return;
+  }
+  const th = e.target.closest("th");
+  if (!th || !th.dataset.k) return;
+  colMove = {key:th.dataset.k, x:e.clientX, y:e.clientY, on:false, dest:colKeys().indexOf(th.dataset.k)};
+});
+window.addEventListener("mousemove", e=>{
+  if (colDrag){
+    const w = Math.max(minW(colDrag.key), Math.round(colDrag.w + (e.clientX - colDrag.x)));
+    if (w !== widths[colDrag.key]) colDrag.moved = true;
+    widths[colDrag.key] = w;
+    applyWidths();
+    return;
+  }
+  if (!colMove) return;
+  if (!colMove.on && Math.abs(e.clientX-colMove.x)<5 && Math.abs(e.clientY-colMove.y)<5) return;
+  colMove.on = true;
+  document.body.classList.add("reordering");
+  colMove.dest = dropIndex(e.clientX);
+  const ths = [...document.querySelectorAll("#head th")];
+  ths.forEach((th,i)=>{
+    const atEnd = colMove.dest===ths.length && i===ths.length-1 && th.dataset.k!==colMove.key;
+    th.classList.toggle("drop", i===colMove.dest && th.dataset.k!==colMove.key);
+    th.classList.toggle("drop-after", atEnd);
+  });
+});
+window.addEventListener("mouseup", ()=>{
+  if (colDrag){
+    if (colDrag.moved){
+      suppressSort = true;
+      localStorage.setItem("mesa-colw", JSON.stringify(widths));
+    }
+    colDrag = null;
+    document.body.classList.remove("resizing");
+    return;
+  }
+  if (!colMove) return;
+  if (colMove.on){
+    const keys = colKeys().slice();
+    const from = keys.indexOf(colMove.key);
+    let to = colMove.dest;
+    if (to > from) to -= 1;
+    if (to !== from){
+      keys.splice(from, 1);
+      keys.splice(Math.max(0,to), 0, colMove.key);
+      order = keys;
+      localStorage.setItem("mesa-colo", JSON.stringify(order));
+      render();
+    }
+    suppressSort = true;
+  }
+  colMove = null;
+  document.body.classList.remove("reordering");
+});
+document.getElementById("head").addEventListener("dblclick", e=>{
+  const h = e.target.closest(".resize");
+  if (!h) return;
+  e.preventDefault();
+  e.stopPropagation();
+  widths[h.dataset.col] = defW(h.dataset.col);
+  applyWidths();
+  localStorage.setItem("mesa-colw", JSON.stringify(widths));
+  suppressSort = true;
+});
+document.getElementById("head").addEventListener("click", e=>{
+  if (suppressSort){ suppressSort = false; return; }
+  if (e.target.closest(".resize")) return;
+  const th = e.target.closest("th"); if (!th || !th.dataset.sort) return;
+  const key = th.dataset.sort;
+  sort = {key, dir: sort.key===key ? -sort.dir : (key==="name"||key==="util"||key==="note"||key==="cat"||key==="sug"||key==="who" ? 1 : -1)};
+  render();
+});
+["q","cat","sug","who","nomedia"].forEach(id=>{
+  document.getElementById(id).addEventListener("input", render);
+});
+document.querySelector(".idiomas").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  lang = b.dataset.lang; localStorage.setItem("mesa-lang", lang); render();
+});
+document.querySelector(".moedas").addEventListener("click", e=>{
+  const b = e.target.closest("button"); if (!b) return;
+  moeda = b.dataset.moeda; localStorage.setItem("mesa-moeda", moeda); render();
+});
+if (params.get("midia")==="0") document.getElementById("nomedia").checked = true;
+render();
+</script>
+</body>
+</html>
